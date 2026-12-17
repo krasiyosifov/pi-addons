@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] - 2026-12-17
+
+- `ctx-bar` extension: context window usage as a filled bar with the
+  current token count, on a status line below the pi footer (warning
+  color above 70%, error above 90%).
+
 ## [0.2.0] - 2026-12-17
 
 - `review-changes` skill: summarize pending git changes and request
