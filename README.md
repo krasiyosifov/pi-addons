@@ -23,11 +23,13 @@ and `pi update --extensions`.
 ```
 pi-addons/
 ├── extensions/          # pi extensions (one directory per extension, entry point index.ts)
+│   ├── ctx-bar/         # context token bar as a footer status line
 │   └── pi-speak/        # speak final answers aloud via macOS `say`
 ├── skills/              # agent skills (one directory per skill, with SKILL.md)
 │   └── review-changes/  # summarize git changes, approve before commit
 ├── prompts/             # prompt templates (Markdown files)
 ├── themes/              # themes (JSON files)
+├── scripts/             # repo validation + pre-commit hook tooling
 ├── package.json         # pi-package manifest (conventional directories, no explicit pi paths)
 └── CHANGELOG.md         # shown by pi after package updates
 ```
@@ -35,6 +37,9 @@ pi-addons/
 Discovery uses pi's conventional package directories — no `pi` manifest
 section needed. Each addon is self-contained in its own directory; read the
 README inside for details (e.g. [extensions/pi-speak/README.md](extensions/pi-speak/README.md)).
+
+`prompts/` currently holds no templates — pi loads direct `.md` children of
+that directory as prompt templates, so keep it free of notes and READMEs.
 
 ## Adding a new addon
 
@@ -54,9 +59,29 @@ pi install ./path/to/pi-addons          # load from a local path
 pi -e ./extensions/pi-speak/index.ts    # one-off extension test
 ```
 
-Tests for pi-speak (plain Node ≥ 22.6, no dependencies):
+Tests (plain Node ≥ 22.6, no dependencies):
 
 ```bash
-node --test extensions/pi-speak/test/*.test.ts
-node extensions/pi-speak/test/smoke.ts
+node --test extensions/*/test/*.test.ts    # unit tests for all extensions
+node extensions/pi-speak/test/smoke.ts     # manual pi-speak smoke script
 ```
+
+## Validation & hooks
+
+`scripts/validate.sh` runs the automatable parts of the repo validation:
+unit tests, secrets/PII scan, personal-branding scan, dependency and layout
+checks, and changelog version match. Run it manually any time:
+
+```bash
+./scripts/validate.sh
+```
+
+Install it as a pre-commit hook that blocks commits when validation fails:
+
+```bash
+./scripts/install-hooks.sh
+```
+
+Bypass once with `git commit --no-verify`. Rules that need human judgment
+(docs wording, macOS no-op review, approval before commit) are not
+automated — see AGENTS.md.

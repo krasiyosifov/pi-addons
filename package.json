@@ -1,6 +1,7 @@
 {
   "name": "pi-addons",
   "version": "0.3.0",
+  "type": "module",
   "description": "My collection of pi addons: custom extensions, skills, prompt templates, and themes.",
   "keywords": ["pi-package"],
   "license": "MIT"
