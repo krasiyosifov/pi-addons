@@ -1,7 +1,8 @@
 /**
  * Headless smoke test: loads the extension with a mock ExtensionAPI, simulates
- * session_start, speaks via the tool and via Alt+R repeat, and checks that the
- * footer status shows the 🔊 icon while `say` runs and clears afterwards.
+ * session_start, speaks via the tool and via Alt+R repeat, checks that the
+ * footer status shows the 🔊 icon while `say` runs and clears afterwards, and
+ * checks the summary nudge at agent_before_settle for long silent runs.
  * Run: node test/smoke.ts
  */
 import ext from "../index.ts";
@@ -42,7 +43,9 @@ const ctx = {
 };
 
 const fire = async (name: string, event: unknown) => {
-  for (const h of events[name] ?? []) await h(event, ctx);
+  const results: unknown[] = [];
+  for (const h of events[name] ?? []) results.push(await h(event, ctx));
+  return results;
 };
 const lastStatus = () => JSON.stringify(statusUpdates.at(-1));
 
@@ -76,5 +79,35 @@ console.log("4. after alt+r:", lastStatus());
 await fire("input", {});
 console.log("5. after input (stop):", lastStatus());
 
+// 6) Long silent run -> agent_before_settle requests one spoken summary
+await fire("session_start", {});
+for (let i = 0; i < 6; i++) await fire("tool_call", { toolCallId: `t${i}`, toolName: "bash" });
+const settleEvent = {
+  type: "agent_before_settle",
+  entries: [],
+  continue: false,
+  context: undefined,
+  outcome: "completed",
+};
+const nudged = await fire("agent_before_settle", settleEvent);
+console.log("6. nudge requested:", JSON.stringify(nudged[0]));
+
+// 7) Boundary fires again (after the nudge continuation) -> no second nudge
+const again = await fire("agent_before_settle", settleEvent);
+console.log("7. second nudge suppressed:", again[0] === undefined);
+
+// 8) Short run below the threshold -> no nudge
+await fire("session_start", {});
+await fire("tool_call", { toolCallId: "x", toolName: "bash" });
+const short = await fire("agent_before_settle", settleEvent);
+console.log("8. short run no nudge:", short[0] === undefined);
+
+// 9) Long run where speak already produced audio -> no nudge
+await fire("session_start", {});
+for (let i = 0; i < 6; i++) await fire("tool_call", { toolCallId: `s${i}`, toolName: "bash" });
+await tools.speak.execute("tc2", { text: "Announced already" }, undefined, undefined, ctx);
+const spoken = await fire("agent_before_settle", settleEvent);
+console.log("9. spoken run no nudge:", spoken[0] === undefined);
+
 await fire("session_shutdown", {});
-console.log("6. shutdown ok");
+console.log("10. shutdown ok");

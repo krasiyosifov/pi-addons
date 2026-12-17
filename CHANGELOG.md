@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0] - 2026-12-17
+
+- `pi-speak` extension: the agent now speaks major decisions aloud while it
+  works and a concise summary when long tasks finish; long tasks that end
+  without any speech get a spoken summary requested automatically.
+
 ## [0.4.0] - 2026-12-17
 
 - `stream-rate` extension: live output-token count and generation speed in

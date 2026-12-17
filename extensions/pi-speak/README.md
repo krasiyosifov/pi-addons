@@ -6,6 +6,10 @@ pi extension: speaks your final answers aloud via macOS `say`.
 
 - Captures the last assistant text of each run (`agent_end`).
 - Speaks it when the run fully settles (`agent_settled`), skipped if aborted.
+- **Spoken summaries:** for long runs (5+ non-speak tool calls), the agent is
+  prompted to speak major decisions via the `speak` tool and a concise summary
+  at the end. If such a run ends without any speech, pi-speak asks for one
+  spoken summary before settling (muted in `off` mode).
 - **Voice:** Cyrillic text → `say -v Daria` (Bulgarian); otherwise system default voice.
 - Text is sanitized before speaking: code blocks, inline code, URLs, markdown
   syntax are stripped. The full sanitized text is spoken (no truncation).
@@ -35,13 +39,15 @@ pi extension: speaks your final answers aloud via macOS `say`.
 
 ## Tools
 
-- `speak(text, voice?)` — the model can proactively speak a short announcement
-  (e.g. "long task finished"). `voice` is optional: `auto` (default, Cyrillic →
-  Daria), `bg`, or `en`. A tool override beats the current mode's voice; `off`
-  mode mutes auto-speak but not explicit tool calls. When the tool is used in a
-  run, that run's final answer is **not** auto-spoken (the announcement is what
-  you hear; the answer stays on screen), so the two never overlap. Guided by
-  prompt guidelines to only use it for brief, high-value announcements.
+- `speak(text, voice?)` — the model proactively speaks major decisions while
+  working (choosing an approach, resolving a tradeoff, taking an irreversible
+  or risky action) and a concise one-or-two-sentence summary at the end of long
+  tasks. `voice` is optional: `auto` (default, Cyrillic → Daria), `bg`, or `en`.
+  A tool override beats the current mode's voice; `off` mode mutes auto-speak
+  and the summary nudge, but not explicit tool calls. When the tool is used in
+  a run, that run's final answer is **not** auto-spoken (the announcement is
+  what you hear; the answer stays on screen), so the two never overlap. Guided
+  by prompt guidelines to only use it for brief, high-value moments.
 
 ## Structure
 
@@ -53,9 +59,11 @@ extensions/pi-speak/
 ├── speaker.ts   # `say` lifecycle, mode/session state, footer status
 ├── voice.ts     # voice selection + mode parsing (pure)
 ├── text.ts      # markdown sanitizing + message text extraction (pure)
+├── nudge.ts     # spoken-summary nudge decision (pure)
 └── test/
     ├── text.test.ts   # unit tests for text.ts
     ├── voice.test.ts  # unit tests for voice.ts
+    ├── nudge.test.ts  # unit tests for nudge.ts
     └── smoke.ts       # headless integration smoke test
 ```
 
