@@ -25,6 +25,7 @@ pi-addons/
 ├── extensions/          # pi extensions (one directory per extension, entry point index.ts)
 │   └── pi-speak/        # speak final answers aloud via macOS `say`
 ├── skills/              # agent skills (one directory per skill, with SKILL.md)
+│   └── review-changes/  # summarize git changes, approve before commit
 ├── prompts/             # prompt templates (Markdown files)
 ├── themes/              # themes (JSON files)
 ├── package.json         # pi-package manifest (conventional directories, no explicit pi paths)
