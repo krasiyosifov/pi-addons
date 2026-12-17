@@ -21,11 +21,12 @@ rules 8–10 stay manual.
 3. **No personal branding in prose:** describe the collection in first person
    ("My collection..."), never by personal name; the GitHub handle appears
    only in the repo/install URLs.
-4. **Dependencies:** extensions have zero runtime dependencies. Host-provided
-   packages (`@earendil-works/pi-*`, `typebox`) are type-only imports, never
-   bundled or listed in `dependencies`. If a real dependency ever becomes
-   necessary, declare it in `dependencies` and host packages in
-   `peerDependencies: "*"`.
+4. **Dependencies:** extensions have zero runtime dependencies in
+   `package.json`. Host-provided packages (`@earendil-works/pi-*`, `typebox`)
+   are resolved by pi at runtime — import their types and helpers freely, but
+   never bundle or vendor them and never list them in `dependencies`. If a
+   real dependency ever becomes necessary, declare it in `dependencies` and
+   host packages in `peerDependencies: "*"`.
 5. **Layout conventions:**
    - Extensions: `extensions/<name>/index.ts` (+ sibling modules); discovery
      is one level deep — no extra entry points outside `<name>/`.

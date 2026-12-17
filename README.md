@@ -24,7 +24,8 @@ and `pi update --extensions`.
 pi-addons/
 ├── extensions/          # pi extensions (one directory per extension, entry point index.ts)
 │   ├── ctx-bar/         # context token bar as a footer status line
-│   └── pi-speak/        # speak final answers aloud via macOS `say`
+│   ├── pi-speak/        # speak final answers aloud via macOS `say`
+│   └── stream-rate/     # live token counter + speed in the working spinner
 ├── skills/              # agent skills (one directory per skill, with SKILL.md)
 │   └── review-changes/  # summarize git changes, approve before commit
 ├── prompts/             # prompt templates (Markdown files)

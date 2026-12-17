@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0] - 2026-12-17
+
+- `stream-rate` extension: live output-token count and generation speed in
+  the working spinner while the agent answers — tokens received, tokens/s,
+  time-to-first-token, and elapsed time for the current message.
+
 ## [0.3.0] - 2026-12-17
 
 - `ctx-bar` extension: context window usage as a filled bar with the

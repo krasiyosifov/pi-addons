@@ -69,7 +69,8 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 4. Dependencies (rule 4) — zero runtime deps; host packages type-only
+# 4. Dependencies (rule 4) — zero runtime deps; host imports must name
+#    real host packages (pi resolves them at runtime; never listed in deps)
 # -----------------------------------------------------------------------------
 echo "== 4. dependencies =="
 node --input-type=module -e '
@@ -83,12 +84,12 @@ if (deps.length || badPeers.length) {
 }
 ' && pass "zero runtime dependencies" || fail "dependency rules (AGENTS.md rule 4)"
 
-host_hits=$(git grep -n '@earendil-works' -- extensions | grep -v 'import type' || true)
-if [ -z "$host_hits" ]; then
-	pass "host packages are type-only imports"
+bad_host=$(git grep -h -E 'from "@earendil-works/' -- extensions | grep -v -E '@earendil-works/(pi-coding-agent|pi-agent-core|pi-ai|pi-tui)' || true)
+if [ -z "$bad_host" ]; then
+	pass "host imports reference real host packages"
 else
-	printf '%s\n' "$host_hits" >&2
-	fail "host packages must be type-only imports (AGENTS.md rule 4)"
+	printf '%s\n' "$bad_host" >&2
+	fail "host imports must reference @earendil-works/pi-* packages (AGENTS.md rule 4)"
 fi
 
 # -----------------------------------------------------------------------------
